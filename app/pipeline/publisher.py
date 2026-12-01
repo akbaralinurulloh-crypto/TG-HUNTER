@@ -178,6 +178,15 @@ def _video_meta(path: Path, tmp_dir: Path | None = None) -> dict:
         return {"supports_streaming": True}
 
 
+def _is_round_video(source_media: object | None) -> bool:
+    """Telethon media obyekti dumaloq video (video_note) ekanligini tekshiradi."""
+    doc = getattr(source_media, "document", None)
+    for attr in getattr(doc, "attributes", ()) or ():
+        if getattr(attr, "round_message", False):
+            return True
+    return False
+
+
 class AiogramPublisher:
     def __init__(self, bot, *, max_retries: int = 5, sleep: Callable[[float], Awaitable[None]] = asyncio.sleep, telethon_client=None):
         self.bot, self.max_retries, self._sleep, self.telethon_client = bot, max_retries, sleep, telethon_client
@@ -203,7 +212,7 @@ class AiogramPublisher:
 
         if len(plan.media) == 1:
             m = plan.media[0]
-            if m.kind == "video" and m.source_media is not None:
+            if m.kind == "video" and m.source_media is not None and not _is_round_video(m.source_media):
                 try:
                     msg = await self.telethon_client.send_file(
                         chat_id, m.source_media, caption=plan.caption or None, parse_mode="html",
@@ -229,10 +238,10 @@ class AiogramPublisher:
             msg = await self.telethon_client.send_file(chat_id, str(m.path), **kw)
             return [msg.id]
         items = plan.media[:ALBUM_LIMIT]
-        if any(m.kind == "video" and m.source_media is not None for m in items):
+        if any(m.kind == "video" and m.source_media is not None and not _is_round_video(m.source_media) for m in items):
             try:
                 files = [
-                    m.source_media if (m.kind == "video" and m.source_media is not None) else str(m.path)
+                    m.source_media if (m.kind == "video" and m.source_media is not None and not _is_round_video(m.source_media)) else str(m.path)
                     for m in items
                 ]
                 msgs = await self.telethon_client.send_file(
