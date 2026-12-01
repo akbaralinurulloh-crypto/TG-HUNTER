@@ -45,6 +45,7 @@ class Rejected(Exception):
 class MediaFile:
     path: Path
     kind: str  # "photo" | "video"
+    source_media: object | None = None
 
 
 class MediaSource(Protocol):
@@ -347,24 +348,8 @@ class Pipeline:
         return MediaItem(path, "photo"), _jpeg_bytes(out)
 
     async def _clean_video(self, f: MediaFile, tmp: Path, idx: int, score: float) -> MediaItem:
-        m = self.cfg.media
-        r = await asyncio.to_thread(
-            clean_video, f.path, tmp / f"clean_{idx}.mp4", self.engines or default_engines(m.ocr_engines),
-            sample_interval=m.sample_interval, max_frames=m.max_frames, max_seconds=m.max_video_seconds,
-            max_mb=m.max_download_mb, max_cover_fraction=m.max_cover_fraction,
-        )
-        if r.status != "ok":
-            raise Rejected("rejected" if r.status == "reject" else "manual_review", r.reason or "video_clean", score=score)
-        final = r.path
-        if m.logo_check:  # videoda logotipni qoplamaymiz: aniqlansa — qo'lda ko'rib chiqish (fail-closed)
-            frames = await asyncio.to_thread(self._keyframes, final, tmp)
-            try:
-                flag, _ = await detect_branding(self.llm, frames[:3])
-            except Exception as exc:
-                raise Transient(f"video branding: {exc}") from exc
-            if flag is not False:
-                raise Rejected("manual_review", "video_branding_detected", score=score)
-        return MediaItem(final, "video")
+        # Videoga umuman tegilmaydi: o'lcham, sifat va kadrlar o'zgarishsiz qoladi.
+        return MediaItem(f.path, "video", source_media=f.source_media)
 
     # ---------- xatolar, kill switch ----------
     async def _defer(self, unit_id: int, why: str) -> None:

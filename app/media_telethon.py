@@ -29,5 +29,5 @@ class TelethonMedia:
             path = await self.client.download_media(m, file=str(dest))
             if not path:
                 raise Rejected("rejected", "source_unavailable")
-            files.append(MediaFile(Path(path), "photo" if kind == "photo" else "video"))
+            files.append(MediaFile(Path(path), "photo" if kind == "photo" else "video", source_media=m.media if kind != "photo" else None))
         return files

@@ -24,6 +24,7 @@ ALBUM_LIMIT = 10
 class MediaItem:
     path: Path
     kind: str  # "photo" | "video"
+    source_media: object | None = None
 
 
 @dataclass
@@ -202,6 +203,14 @@ class AiogramPublisher:
 
         if len(plan.media) == 1:
             m = plan.media[0]
+            if m.kind == "video" and m.source_media is not None:
+                try:
+                    msg = await self.telethon_client.send_file(
+                        chat_id, m.source_media, caption=plan.caption or None, parse_mode="html",
+                    )
+                    return [msg.id]
+                except Exception as exc:
+                    log.warning("telethon_source_media_fallback", error=str(exc)[:150])
             meta = _video_meta(m.path, tmp_dir) if m.kind == "video" else {}
             kw: dict = {"caption": plan.caption or None, "parse_mode": "html"}
             if m.kind == "video":
@@ -219,7 +228,22 @@ class AiogramPublisher:
                     ]
             msg = await self.telethon_client.send_file(chat_id, str(m.path), **kw)
             return [msg.id]
-        files = [str(m.path) for m in plan.media[:ALBUM_LIMIT]]
+        items = plan.media[:ALBUM_LIMIT]
+        if any(m.kind == "video" and m.source_media is not None for m in items):
+            try:
+                files = [
+                    m.source_media if (m.kind == "video" and m.source_media is not None) else str(m.path)
+                    for m in items
+                ]
+                msgs = await self.telethon_client.send_file(
+                    chat_id, files, caption=plan.caption or None, parse_mode="html",
+                )
+                if not isinstance(msgs, list):
+                    msgs = [msgs]
+                return [msg.id for msg in msgs]
+            except Exception as exc:
+                log.warning("telethon_album_source_media_fallback", error=str(exc)[:150])
+        files = [str(m.path) for m in items]
         msgs = await self.telethon_client.send_file(
             chat_id, files, caption=plan.caption or None, parse_mode="html", supports_streaming=True,
         )
