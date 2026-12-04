@@ -34,6 +34,21 @@ def _parse(ref: str) -> int | str:
     return int(ref) if ref.lstrip("-").isdigit() else ref
 
 
+HISTORY_FLOOR_KEY = "history_floor"
+
+
+async def history_floor(repo: Repository, now: datetime) -> tuple[datetime | None, bool]:
+    """Baza bo'sh bo'lsa (birinchi ishga tushish yoki baza yo'qolgan), shu paytgacha chiqqan manba postlari
+    olinmaydi: ular kanalda allaqachon turgan bo'lishi mumkin. Qaytaradi: (chegara, hozir yangi qo'yildimi)."""
+    saved = await repo.get_kv(HISTORY_FLOOR_KEY)
+    if saved:
+        return datetime.fromisoformat(saved), False
+    if await repo.has_units():
+        return None, False
+    await repo.set_kv(HISTORY_FLOOR_KEY, now.isoformat())
+    return now, True
+
+
 class Watcher:
     """Manba kanallarni FAQAT o'qiydi: DB va logga yozadi, hech narsa yubormaydi."""
 
@@ -56,6 +71,7 @@ class Watcher:
         self.source_ids: set[int] = set()
         self.titles: dict[int, str] = {}
         self.refs: dict[int, str] = {}
+        self.floor: datetime | None = None  # shundan oldin chiqqan postlar olinmaydi (qarang: history_floor)
 
     async def resolve_sources(self) -> None:
         for ref in self.source_refs:
@@ -99,6 +115,8 @@ class Watcher:
 
     async def _ingest(self, messages: list, chat_id: int) -> None:
         unit = normalize(messages, chat_id, self.titles.get(chat_id, ""))
+        if self.floor and unit.date < self.floor:
+            return
         row, created = await self.repo.add_unit(unit)
         log.info(
             "unit_received" if created else "unit_duplicate_event",
@@ -115,6 +133,8 @@ class Watcher:
         """ZAXIRA: Telegram yangilikni push qilmagan bo'lsa ham, har manbadan so'nggi postlarni o'zimiz olib, yangilarini DB'ga qo'shadi.
         Idempotent: allaqachon bor postlar (xabar ID bo'yicha) qayta qo'shilmaydi. Qo'shilgan birliklar sonini qaytaradi."""
         created = 0
+        if self.floor:
+            since = max(since, self.floor)
         for cid in sorted(self.source_ids):
             if not self._is_source(cid):
                 continue

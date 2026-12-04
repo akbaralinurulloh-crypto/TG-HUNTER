@@ -74,6 +74,7 @@ class MediaCfg(BaseModel):
 
 
 class PipelineCfg(BaseModel):
+    min_post_gap_minutes: float = Field(0, ge=0)  # jonli rejimda kanalga ikki post orasidagi eng kam tanaffus; 0 = yo'q
     defer_max_attempts: int = Field(5, ge=1)  # LLM vaqtincha ishlamasa (kvota/503) postni shuncha marta keyinroq qayta urinadi
     defer_base_minutes: float = Field(2, gt=0)
     media_dir: str = "data/media"

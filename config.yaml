@@ -23,7 +23,7 @@ scoring:
 
 watcher:
   catch_up: true      # o'chiq turgan vaqtdagi xabarlarni ham olish (Telethon catch_up)
-  include_groups: true # Guruhlarni ham (masalan: @MuhtashamUmra) kuzatish va postlarini qabul qilish
+  include_groups: false # Guruhlardan post olinmaydi: ketma-ket media kanalga deyarli bir xil izohli postlar bo'lib chiqardi
   poll_window_hours: 96 # So'nggi 4 kunlik (96 soat) xabarlarni ham tekshirib olish
   poll_minutes: 5     # Manbalarni har 5 daqiqada tekshirish
 
@@ -130,6 +130,7 @@ media:
   logo_check: true            # logotip/suv belgisi (vizual LLM). Kvotani tejash uchun false qilish mumkin, lekin logolar o'tib ketadi
 
 pipeline:
+  min_post_gap_minutes: 15    # jonli rejimda kanalga postlar kamida shuncha daqiqa oralab chiqadi (0 = tanaffussiz)
   defer_max_attempts: 5       # LLM vaqtincha ishlamasa (kvota/503): shuncha marta keyinroq qayta uriniladi
   defer_base_minutes: 2       # kutish: 2, 4, 8, 16 daqiqa...
   media_dir: data/media

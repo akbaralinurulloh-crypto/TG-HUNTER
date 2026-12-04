@@ -218,11 +218,17 @@ class Repository:
         async with self._sm() as s:
             return int(await s.scalar(select(func.count()).select_from(SourceUnit).where(SourceUnit.state.in_(("received", "processing")), SourceUnit.deleted_at.is_(None))) or 0)
 
+    async def has_units(self) -> bool:
+        async with self._sm() as s:
+            return await s.scalar(select(SourceUnit.id).limit(1)) is not None
+
     async def reset_errors_to_received(self) -> int:
+        """Faqat xatoga tushganlar qaytadi. Sinov (dryrun) postlari QAYTARILMAYDI: jonli rejimda ular
+        kanalga ommaviy (va takror) chiqib ketardi. Kerakligini admin 'joyla N' bilan joylaydi."""
         async with self._sm.begin() as s:
             res = await s.execute(
                 update(SourceUnit)
-                .where(SourceUnit.state.in_(("error", "dryrun")), SourceUnit.deleted_at.is_(None))
+                .where(SourceUnit.state == "error", SourceUnit.deleted_at.is_(None))
                 .values(state="received", decision_reason=None, decision_detail=None)
             )
             return res.rowcount

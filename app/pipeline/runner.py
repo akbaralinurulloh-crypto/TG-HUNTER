@@ -30,6 +30,7 @@ from app.utils.logging import get_logger
 
 log = get_logger("pipeline")
 PHOTO_MAX_BYTES = 9 * 1024 * 1024
+LAST_POST_KEY = "last_posted_at"  # kanalga oxirgi joylash vaqti (qayta ishga tushganda ham saqlanadi)
 
 
 class Transient(Exception):
@@ -106,7 +107,7 @@ class Pipeline:
     async def run_forever(self) -> None:
         while self.running:
             try:
-                if await is_paused(self.repo):
+                if await is_paused(self.repo) or await self._in_post_gap():
                     await self._sleep_or_wake()
                     continue
                 unit = self._next_ready(await self.repo.pending_units())
@@ -126,6 +127,19 @@ class Pipeline:
             await asyncio.wait_for(self._wake.wait(), timeout=self.cfg.pipeline.poll_seconds)
         except asyncio.TimeoutError:
             pass
+
+    async def _in_post_gap(self) -> bool:
+        """Jonli rejimda postlar kanalga ketma-ket yog'ilib ketmasin: oldingi postdan keyin navbat kutadi."""
+        gap = self.cfg.pipeline.min_post_gap_minutes
+        if not gap or await is_dry_run(self.repo, self.dry_run_default):
+            return False
+        last = await self.repo.get_kv(LAST_POST_KEY)
+        return bool(last) and self._now() - datetime.fromisoformat(last) < timedelta(minutes=gap)
+
+    async def _publish_to_channel(self, plan) -> list[int]:
+        ids = await self.publisher.publish(self.target, plan)
+        await self.repo.set_kv(LAST_POST_KEY, self._now().isoformat())
+        return ids
 
     def _next_ready(self, units: list[SourceUnit]) -> SourceUnit | None:
         for u in units:
@@ -172,7 +186,7 @@ class Pipeline:
             if not plan.media and not plan.text:
                 return f"Post #{unit_id} bo'sh (matn ham, media ham yo'q)."
 
-            ids = await self.publisher.publish(self.target, plan)
+            ids = await self._publish_to_channel(plan)
             await self.repo.record_decision(unit.id, "posted", None, score=unit.score or 8.0, caption=caption, posted_ids=ids)
             log.info("force_posted", unit_id=unit.id, link=message_link(self.target, ids[0]))
             return f"✅ Post #{unit.id} ({unit.channel_title}) muvaffaqiyatli {self.target} kanaliga joylandi!"
@@ -315,7 +329,7 @@ class Pipeline:
             await self.publisher.publish(self.admin_id, plan)
             await self.repo.record_decision(unit.id, "dryrun", None, score=score.final_score, caption=caption, dry_run=True)
         else:
-            ids = await self.publisher.publish(self.target, plan)
+            ids = await self._publish_to_channel(plan)
             await self.repo.record_decision(unit.id, "posted", None, score=score.final_score, caption=caption, posted_ids=ids)
             log.info("posted", unit_id=unit.id, link=message_link(self.target, ids[0]))
 

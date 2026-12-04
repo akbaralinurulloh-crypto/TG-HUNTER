@@ -185,3 +185,27 @@ async def test_poll_skips_ignored_group_but_polls_it_when_enabled(repo):
     assert await w.poll_recent(SINCE()) == 1 and [c for c, _ in w.client.calls] == [CH]  # guruh so'ralmaydi ham
     w2 = await polling_watcher(repo, {GR: [pmsg(2, "Guruh yozishmasi", 1)]}, include_groups=True)
     assert await w2.poll_recent(SINCE()) == 1
+
+
+# ---------- baza bo'sh bo'lsa eski postlar qayta joylanmaydi ----------
+from app.watcher.listener import history_floor  # noqa: E402
+
+
+async def test_empty_database_sets_a_floor_that_survives_restarts(repo):
+    first = datetime.now(timezone.utc) - timedelta(hours=2)
+    assert await history_floor(repo, first) == (first, True)
+    assert await history_floor(repo, datetime.now(timezone.utc)) == (first, False)
+
+
+async def test_database_with_history_gets_no_floor(repo):
+    w = await polling_watcher(repo, {CH: [pmsg(5, "Oldin kelgan post", 1)]})
+    await w.poll_recent(SINCE())
+    assert await history_floor(repo, datetime.now(timezone.utc)) == (None, False)
+
+
+async def test_posts_older_than_floor_are_not_taken(repo):
+    w = await polling_watcher(repo, {CH: [pmsg(9, "Chegaradan keyingi post", 1), pmsg(5, "Chegaradan oldingi post", 3)]})
+    w.floor = datetime.now(timezone.utc) - timedelta(hours=2)
+    assert await w.poll_recent(SINCE()) == 1
+    await w.on_message(ev(CH, pmsg(4, "Eski post jonli hodisa bo'lib keldi", 5)))
+    assert [(await repo.get_unit(u.id)).text for u in await repo.last_units(10)] == ["Chegaradan keyingi post"]

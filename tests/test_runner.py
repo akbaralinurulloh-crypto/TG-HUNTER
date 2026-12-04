@@ -291,3 +291,33 @@ async def test_failed_unit_does_not_block_its_copy(env):
     assert (await e.run(await e.add())).state == "error"
     e.pub.fail = None
     assert (await e.run(await e.add(TEXT + " https://t.me/x"))).state == "posted"
+
+
+# ---------- takror va ommaviy joylashdan himoya ----------
+async def test_recheck_does_not_requeue_dry_run_posts(env):
+    e = env()
+    tried, broken = await e.add(), await e.add("Boshqa matn: bu post xatoga tushgan edi va qayta tekshiriladi.")
+    await e.repo.record_decision(tried, "dryrun", None, dry_run=True)
+    await e.repo.record_decision(broken, "error", "exception")
+    assert await e.repo.reset_errors_to_received() == 1
+    assert (await e.repo.get_unit(tried)).state == "dryrun"
+    assert (await e.repo.get_unit(broken)).state == "received"
+
+
+async def test_live_posts_wait_for_the_gap(env):
+    e = env()
+    clock = [NOW]
+    e.p._now = lambda: clock[0]
+    e.p.cfg.pipeline.min_post_gap_minutes = 15
+    await e.live()
+    assert not await e.p._in_post_gap()  # hali hech narsa joylanmagan
+    await e.p._publish_to_channel(PostPlan([], text="sinov"))
+    assert await e.p._in_post_gap()
+    clock[0] = NOW + timedelta(minutes=16)
+    assert not await e.p._in_post_gap()
+    clock[0] = NOW + timedelta(minutes=1)
+    await e.repo.set_kv(DRYRUN, "1")
+    assert not await e.p._in_post_gap()  # sinov rejimida kanalga joylanmaydi, kutish shart emas
+    await e.repo.set_kv(DRYRUN, "0")
+    e.p.cfg.pipeline.min_post_gap_minutes = 0
+    assert not await e.p._in_post_gap()

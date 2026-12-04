@@ -19,7 +19,7 @@ from app.pipeline.publisher import AiogramPublisher
 from app.pipeline.runner import Pipeline
 from app.reports.scheduler import ReportService, downtime_notice, heartbeat
 from app.utils.logging import get_logger, setup_logging
-from app.watcher.listener import Watcher, build_client
+from app.watcher.listener import Watcher, build_client, history_floor
 
 
 async def run() -> None:
@@ -68,6 +68,7 @@ async def run() -> None:
     )
     watcher = Watcher(client, repo, settings.source_channels, on_new_unit=pipeline.wake, notify=notify, include_groups=cfg.watcher.include_groups)
     await watcher.resolve_sources()
+    watcher.floor, fresh_history = await history_floor(repo, datetime.now(timezone.utc))
     watcher.register()
 
     async def source_lines() -> str:
@@ -87,7 +88,8 @@ async def run() -> None:
         return (
             f"Agent ishlayapti.\nRejim: {'DRY-RUN' if await is_dry_run(repo, settings.dry_run) else 'JONLI'}"
             f"{' | ⏸ PAUZA' if await is_paused(repo) else ''}\nTelethon: {'ulangan' if client.is_connected() else 'UZILGAN'}"
-            f"\nNavbat: {await repo.count_pending()}\nLLM: {cfg.llm.provider}\nManbalar:\n{await source_lines()}"
+            f"\nNavbat: {await repo.count_pending()}\nPostlar orasida tanaffus: {cfg.pipeline.min_post_gap_minutes:g} daqiqa"
+            f"\nLLM: {cfg.llm.provider}\nManbalar:\n{await source_lines()}"
         )
 
     async def poll_job() -> int:
@@ -111,7 +113,7 @@ async def run() -> None:
         pending = await repo.count_pending()
         return (
             f"🔄 Ishlamagan paytidagi xabarlar qayta tekshiruvga qo'yildi!\n"
-            f"• Avvalgi xatolik/sinovdagi postlar: {reset_count} ta qayta navbatga olindi\n"
+            f"• Xatoga tushgan postlar: {reset_count} ta qayta navbatga olindi\n"
             f"• Yangi topilgan xabarlar: {new_count} ta\n"
             f"• Hozir navbatda jami: {pending} ta post\n\n"
             f"Agent ularni ketma-ket baholab, moslarini kanalga (@muhtashamtraveluzz) joylaydi."
@@ -163,6 +165,11 @@ async def run() -> None:
         await notify(f"🟢 Agent Hunter ishga tushdi.\n{await status()}\n\nBirinchi ishga tushirish DRY-RUN da: postlar kanalga emas, sizga ko'rsatiladi. Jonli rejim: /dryrun off")
         if gap_text:
             await notify(gap_text)
+        if fresh_history:
+            await notify(
+                "ℹ️ Baza yangi (bo'sh): shu paytgacha manbalarda chiqqan postlar olinmaydi, faqat yangilari. "
+                "Bu eski postlar kanalga takror chiqmasligi uchun."
+            )
         if watcher.ignored_groups():
             await notify(
                 "⚠️ Quyidagi manba KANAL emas, GURUH: " + "; ".join(watcher.ignored_groups()) + "\n"
