@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TG Hunter: serverga (Ubuntu 22.04/24.04) o'rnatish. Qayta ishga tushirsangiz ham zarar yo'q.
+# Agent Hunter: serverga (Ubuntu 22.04/24.04) o'rnatish. Qayta ishga tushirsangiz ham zarar yo'q.
 # Old shart: kompyuteringizdagi tg_hunter papkasi serverga /opt/tg_hunter ga nusxalangan bo'lsin (scp bilan), ichida .env va data/.
 set -euo pipefail
 
@@ -73,7 +73,7 @@ docker compose logs --tail 15
 
 cat <<MSG
 
-TAYYOR. Bir necha soniyadan keyin bot sizga "TG Hunter ishga tushdi" deb yozadi.
+TAYYOR. Bir necha soniyadan keyin bot sizga "Agent Hunter ishga tushdi" deb yozadi.
 Foydali buyruqlar (serverda, $APP_DIR papkasida):
   docker compose logs -f --tail 50     loglar
   docker compose ps                    holat

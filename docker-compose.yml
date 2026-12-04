@@ -5,6 +5,9 @@ services:
     environment:
       TG_SESSION_PATH: data/hunter.session
       DATABASE_URL: sqlite+aiosqlite:///data/hunter.db
+      OFFICE_HOST: 0.0.0.0          # konteyner ichida; tashqariga faqat quyidagi 127.0.0.1 porti chiqadi
+    ports:
+      - "127.0.0.1:8772:8772"       # agentlar ofisi (OFFICE_TOKEN bo'lsagina ishlaydi)
     volumes:
       - ./data:/app/data            # session, baza, vaqtinchalik media
       - ./config.yaml:/app/config.yaml:ro

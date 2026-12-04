@@ -9,6 +9,7 @@ Pullik 'worker' yoki VPS'da bu kerak emas: PORT berilmasa, hech narsa ishga tush
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 
 import aiohttp
 from aiohttp import web
@@ -24,11 +25,15 @@ async def _health(request: web.Request) -> web.Response:
     return web.json_response({"ok": True, "service": "tg-hunter"})
 
 
-async def start_health_server(port: int, host: str = "0.0.0.0") -> web.AppRunner:
-    app = web.Application()
+async def start_health_server(
+    port: int, host: str = "0.0.0.0", register: Callable[[web.Application], None] | None = None
+) -> web.AppRunner:
+    app = web.Application(client_max_size=16 * 1024)
     app[HITS] = [0]
     app.router.add_get("/", _health)
     app.router.add_get("/health", _health)
+    if register:  # qo'shimcha yo'llar (agentlar ofisi), o'zining ruxsat tekshiruvi bilan
+        register(app)
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     await web.TCPSite(runner, host, port).start()

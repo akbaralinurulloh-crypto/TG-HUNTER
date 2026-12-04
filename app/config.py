@@ -124,6 +124,9 @@ class Settings(BaseSettings):
     dry_run: bool = True
     config_path: str = "config.yaml"
     log_level: str = "INFO"
+    office_token: str = ""  # Agentlar ofisi ulanishi; bo'sh bo'lsa o'chiq. MAXFIY!
+    office_host: str = ""
+    office_port: int | None = None
 
     @property
     def source_channels(self) -> list[str]:

@@ -1,4 +1,4 @@
-# TG Hunter: noutbukdan VPS ga bir bosishda joylash (Windows PowerShell 5.1+).
+# Agent Hunter: noutbukdan VPS ga bir bosishda joylash (Windows PowerShell 5.1+).
 # Ishga tushirish: VPSGA_JOYLASH.bat ni ikki marta bosing.
 # Qadamlar: IP -> ulanishni sinash -> noutbukdagi agentni to'xtatish -> Telegramga yangi kirish -> serverga yuborish -> serverda o'rnatish.
 # Faqat ASCII: Windows konsolida o'zbekcha apostroflar buzilmasligi uchun.
@@ -31,7 +31,7 @@ function Test-Ip([string]$s) {
     return $true
 }
 
-Say "==== TG Hunter: VPS ga joylash ====" "Yellow"
+Say "==== Agent Hunter: VPS ga joylash ====" "Yellow"
 if (-not (Test-Path (Join-Path $Root "docker-compose.yml"))) { Fail "docker-compose.yml topilmadi ($Root). Bu fayl tg_hunter papkasining ichida turishi kerak." }
 if (-not (Test-Path (Join-Path $Root ".env"))) { Fail ".env topilmadi ($Root)." }
 if (-not (Test-Path $Key)) { Fail "SSH kaliti topilmadi: $Key" }
@@ -132,6 +132,6 @@ Remove-Item $Log -Force -ErrorAction SilentlyContinue
 
 Write-Host ""
 Say "==== TAYYOR ====" "Green"
-Say "Bir necha soniyadan keyin @ovchitg_bot sizga 'TG Hunter ishga tushdi' deb yozadi. Unga /status yuboring (DRY-RUN yoqilgan)." "Green"
+Say "Bir necha soniyadan keyin @ovchitg_bot sizga 'Agent Hunter ishga tushdi' deb yozadi. Unga /status yuboring (DRY-RUN yoqilgan)." "Green"
 Say "Noutbukda BOSHLASH.bat ni endi bosmang: agent serverda ishlaydi." "Yellow"
 exit 0

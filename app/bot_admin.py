@@ -194,7 +194,7 @@ async def handle_message(text: str, ctx: AdminContext, reply_to_text: str | None
             reply_context = f'\nAdmin quyidagi xabarga javob (reply) berdi:\n"{reply_to_text}"' if reply_to_text else ""
 
             system_prompt = f"""# ROLE: TG_HUNTER_ASSISTANT
-Siz TG Hunter Telegram botining shaxsiy aqlli yordamchisisiz.
+Siz Agent Hunter Telegram botining shaxsiy aqlli yordamchisisiz.
 Admin sizga savol bermoqda. Unga faqat samimiy, aniq va do'stona o'zbek tilida javob bering (1-3 gap).
 
 Tizim ma'lumotlari:

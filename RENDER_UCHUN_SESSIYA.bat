@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 echo.
-echo ==== TG Hunter: Render uchun Telegram sessiyasi va o'zgaruvchilar ====
+echo ==== Agent Hunter: Render uchun Telegram sessiyasi va o'zgaruvchilar ====
 echo Bu fayl: 1) noutbukdagi agentni to'xtatadi, 2) Telegramga QAYTA kiritadi, 3) Render uchun hamma o'zgaruvchilarni clipboardga nusxalaydi.
 echo.
 echo [1/4] Noutbukdagi agent to'xtatilmoqda...

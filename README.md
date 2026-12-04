@@ -1,4 +1,4 @@
-# TG Hunter
+# Agent Hunter
 
 Manba Telegram kanallarni kuzatadi, postlarni AI bilan baholaydi, tozalaydi (telefon → **88 832 77 00**, reklama olib tashlanadi),
 mos kelganlarini sizning kanalingizga joylaydi va kuniga 3 marta (08:00, 13:00, 20:00 Toshkent vaqti) hisobot yuboradi.
@@ -57,7 +57,7 @@ Ehtiyot chorasi: agent uchun ALOHIDA Telegram akkaunt (ikkinchi raqam) ishlating
    **Dockerfile Path**: `./tg_hunter/Dockerfile`; **Docker Build Context Directory**: `./tg_hunter`; **Region**: Frankfurt; **Instance Type**: Standard.
 4. **Environment -> Add from .env**: clipboarddagi matnni bitta Ctrl+V bilan qo'ying.
 5. **Disks -> Add Disk**: Name `data`, Mount Path `/app/data`, Size 1 GB. **MAJBURIY**: baza va sessiya fayli shu yerda saqlanadi.
-6. **Create Background Worker**. Deploy tugagach loglarda "TG Hunter ishga tushdi" chiqadi, bot sizga yozadi; `/status`.
+6. **Create Background Worker**. Deploy tugagach loglarda "Agent Hunter ishga tushdi" chiqadi, bot sizga yozadi; `/status`.
 
 ### GitHub orqali ulash (Railway): tugmalar bilan
 > **OGOHLANTIRISH (2026-11-04): hozircha TAVSIYA ETILMAYDI.** 21-oktabr 2026 kuni Railway o'zgaruvchilar saqlanadigan tizimda
@@ -78,7 +78,7 @@ Bepul rejalar (masalan Render Free: 0.1 CPU, 512 MB, 15 daqiqada uxlaydi, disk o
 4. **Variables -> Raw Editor**: clipboarddagi matnni bitta Ctrl+V bilan qo'ying (TG_API_ID, TG_API_HASH, BOT_TOKEN, ADMIN_ID,
    TARGET_CHANNEL, SOURCE_CHANNELS, GEMINI_API_KEY, DRY_RUN=true, TG_SESSION_STRING) va **Update Variables**. (`TG_SESSION_PATH`, `DATABASE_URL` shart emas.)
 5. **Volumes -> New Volume**, Mount path: `/app/data`. **MAJBURIY**: baza va sessiya fayli shu yerda saqlanadi; usiz har qayta ishga tushganda tarix yo'qoladi.
-6. **Deploy**. Loglarda "TG Hunter ishga tushdi" chiqadi, bot sizga yozadi; `/status`.
+6. **Deploy**. Loglarda "Agent Hunter ishga tushdi" chiqadi, bot sizga yozadi; `/status`.
 
 Yangilash: GitHub'ga o'zgarish tushsa, Railway o'zi qayta quradi; `config.yaml` ham GitHub'da tahrirlanadi.
 **Xavfsizlik:** `TG_SESSION_STRING` akkauntga to'liq kirish beradi: faqat Railway Variables'da tursin, GitHub'ga yozmang.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TG Hunter: yangi Ubuntu 22.04/24.04 serverni tayyorlash (root sifatida, bir marta ishga tushiriladi, qayta ishga tushirsa ham zarar yo'q).
+# Agent Hunter: yangi Ubuntu 22.04/24.04 serverni tayyorlash (root sifatida, bir marta ishga tushiriladi, qayta ishga tushirsa ham zarar yo'q).
 #   curl -fsSL <shu faylning raw havolasi> | bash        yoki:   bash deploy/setup.sh
 set -euo pipefail
 

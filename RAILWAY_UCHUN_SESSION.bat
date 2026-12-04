@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title TG Hunter - Railway Session String
+title Agent Hunter - Railway Session String
 color 0A
 
 echo ====================================================
-echo   TG Hunter: Railway uchun SESSION STRING olish
+echo   Agent Hunter: Railway uchun SESSION STRING olish
 echo ====================================================
 echo.
 echo Bu skript mavjud hunter.session faylidan

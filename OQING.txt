@@ -1,5 +1,5 @@
-TG HUNTER - TAYYOR PAPKA
-========================
+AGENT HUNTER - TAYYOR PAPKA
+===========================
 1) Docker Desktop ochiq bo'lsin ("Engine running").
 2) Telegramda: akkaunt 3 ta manba kanalga a'zo; bot @muhtashamtraveluzz da admin; botga /start yozilgan.
 3) BOSHLASH.bat ni ikki marta bosing. U o'zi quradi, Telegramga kirishni so'raydi (telefon + kod), tekshiradi va ishga tushiradi.

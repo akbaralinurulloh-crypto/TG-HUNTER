@@ -197,6 +197,23 @@ class Repository:
         async with self._sm() as s:
             return list((await s.scalars(select(SourceUnit).order_by(SourceUnit.id.desc()).limit(n))).all())
 
+    async def activity_since(self, start: datetime) -> list[tuple[str, datetime, str | None]]:
+        """(holat, UTC vaqt, sabab kodi): ofis grafigi uchun, post mazmunisiz."""
+        at = func.coalesce(SourceUnit.decided_at, SourceUnit.created_at)
+        query = select(SourceUnit.state, SourceUnit.decided_at, SourceUnit.created_at, SourceUnit.decision_reason)
+        async with self._sm() as s:
+            rows = (await s.execute(query.where(at >= start))).all()
+        out = []
+        for state, decided, created, reason in rows:
+            when = decided or created
+            out.append((state, when if when.tzinfo else when.replace(tzinfo=timezone.utc), reason))
+        return out
+
+    async def recent_activity(self, n: int) -> list[SourceUnit]:
+        at = func.coalesce(SourceUnit.decided_at, SourceUnit.created_at)
+        async with self._sm() as s:
+            return list((await s.scalars(select(SourceUnit).order_by(at.desc(), SourceUnit.id.desc()).limit(n))).all())
+
     async def count_pending(self) -> int:
         async with self._sm() as s:
             return int(await s.scalar(select(func.count()).select_from(SourceUnit).where(SourceUnit.state.in_(("received", "processing")), SourceUnit.deleted_at.is_(None))) or 0)

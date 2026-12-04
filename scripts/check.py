@@ -63,7 +63,7 @@ async def online_checks(s: Settings, cfg: AppConfig) -> list[tuple[bool, str]]:
         except Exception as exc:
             r.append((False, f"Bot kanalni ko'ra olmadi: {exc}"))
         try:
-            await bot.send_message(s.admin_id, "✅ TG Hunter: tekshiruv xabari")
+            await bot.send_message(s.admin_id, "✅ Agent Hunter: tekshiruv xabari")
             r.append((True, "Bot adminga yoza oladi"))
         except Exception as exc:
             r.append((False, f"Bot adminga yoza olmadi (botga /start yozing): {exc}"))

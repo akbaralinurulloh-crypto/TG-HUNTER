@@ -1,4 +1,4 @@
-# TG Hunter: Render BEPUL reja (sinov rejimi). Karta kerak emas, lekin juda cheklangan:
+# Agent Hunter: Render BEPUL reja (sinov rejimi). Karta kerak emas, lekin juda cheklangan:
 # 0.1 CPU, 512 MB, disk vaqtinchalik, 15 daqiqada uxlaydi (agent o'zini har 10 daqiqada uyg'otadi).
 # Yengil rejim config.free.yaml da: faqat Tesseract, videolar qo'lda ko'rib chiqishga o'tadi, baza qayta ishga tushganda o'chadi.
 # Faqat SINOV (DRY-RUN) uchun. Jonli ishlash uchun render.paid.yaml (Standard + disk) yoki VPS.

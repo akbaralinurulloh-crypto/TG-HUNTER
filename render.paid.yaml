@@ -1,4 +1,4 @@
-# TG Hunter: Render PULLIK reja (Background Worker, Docker, doimiy disk): jonli ishlash uchun.
+# Agent Hunter: Render PULLIK reja (Background Worker, Docker, doimiy disk): jonli ishlash uchun.
 # Ishlatish: Render'da Blueprint yo'lini `tg_hunter/render.paid.yaml` ga o'zgartiring (yoki render.yaml o'rniga qo'ying).
 # Bu faylda SIRLAR YO'Q: `sync: false` degani qiymatni Render panelida (Environment) o'zingiz kiritasiz.
 services:

@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title TG Hunter
+title Agent Hunter
 echo.
-echo ===== TG Hunter: ishga tushirish =====
+echo ===== Agent Hunter: ishga tushirish =====
 echo.
 docker info >nul 2>&1
 if errorlevel 1 (
@@ -44,7 +44,7 @@ echo [4/4] Agent ishga tushirilmoqda...
 docker compose up -d
 if errorlevel 1 goto err
 echo.
-echo TAYYOR. Bir necha soniyadan keyin bot sizga "TG Hunter ishga tushdi" deb yozadi.
+echo TAYYOR. Bir necha soniyadan keyin bot sizga "Agent Hunter ishga tushdi" deb yozadi.
 echo Rejim: DRY-RUN (kanalga hech narsa joylanmaydi, postlar sizga ko'rsatiladi).
 echo Loglar: LOGLAR.bat   To'xtatish: TOXTATISH.bat
 goto end
