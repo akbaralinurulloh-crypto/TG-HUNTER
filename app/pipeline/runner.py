@@ -285,8 +285,9 @@ class Pipeline:
             else:
                 item = await self._clean_video(f, tmp, i, score.final_score)
                 out_media.append(item)
-        if keyframes and not clean_llm_images:
-            clean_llm_images = [_jpeg_bytes(k) for k in keyframes[:3]]
+        if keyframes:
+            rem = max(0, cfg.llm.max_images - len(clean_llm_images))
+            clean_llm_images.extend(_jpeg_bytes(k) for k in keyframes[:rem])
 
         # 6. izoh (faqat media bor postlar uchun)
         caption = ""

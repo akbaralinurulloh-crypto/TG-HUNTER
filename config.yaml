@@ -30,7 +30,7 @@ watcher:
 caption:
   max_length: 1024
   max_attempts: 2
-  max_sentences: 4    # 3-4 jumla yetarli (imotsional, hadissiz)
+  max_sentences: 2    # 1-2 ta lo'nda va mazmunli jumla yetarli (hadissiz)
 
 # Q2: izohda bo'lmasligi shart bo'lgan kalit so'zlar (kichik harf, lotin+kirill)
 banned_caption_keywords:

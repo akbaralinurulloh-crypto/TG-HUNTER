@@ -149,6 +149,18 @@ async def test_missing_or_non_string_caption_rejected():
         assert not r.ok and r.reason == "caption_failed"
 
 
+async def test_concise_caption_limit_enforced_from_config():
+    assert CFG.caption.max_sentences == 2
+    llm = FakeLLM(
+        captioner=[cap("Birinchi gap. Ikkinchi gap. Uchinchi gap."), cap("Madinadagi ziyoratchilarimiz.")],
+        validator=[GOOD_VERDICT],
+    )
+    r = await make_caption(llm, CFG, "", [b"frame1"])
+    assert r.ok and r.attempts == 2
+    assert "too_many_sentences" in llm.calls[1]["user"]
+    assert llm.calls[0]["images"] == [b"frame1"]
+
+
 async def test_llm_error_is_reported_not_raised():
     r = await make_caption(FakeLLM(captioner=[LLMError("429")], validator=[GOOD_VERDICT]), CFG, SRC, [b"i"])
     assert not r.ok and r.reason == "llm_error"

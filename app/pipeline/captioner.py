@@ -38,14 +38,16 @@ async def make_caption(llm: LLMClient, cfg: AppConfig, source_text: str, images:
         hint = ""
         if not source_text or len(source_text.strip()) < 80:
             hint = (
-                "\n\nKo'rsatma: Manba matni yo'q yoki juda kam. Kadrlardagi ziyorat ruhiyatidan kelib chiqib, "
-                "inson qalbini hissiyotlantiradigan, mehr va ziyoratga sog'inch uyg'otadigan 3–4 jumlali samimiy va ta'sirli izoh yozing. "
+                "\n\nKo'rsatma: Manba matni yo'q yoki juda kam. Avval ilova qilingan video kadrlarini yoki rasmlarni diqqat bilan ko'rib chiqing "
+                "(masalan, Madina, Makka, Ka'ba yoki boshqa joy va undagi holat). Aynan kadrda ko'ringan joy va jarayonga moslab "
+                "(masalan, Madinada bo'lsa 'Madinadagi ziyoratchilarimiz...'), 1–2 ta lo'nda, mazmunli va samimiy jumla yozing. "
                 "'Birodar' so'zi mutlaqo ishlatilmasin, o'rniga umumiy 'ziyoratchilarimiz' (ayollar bo'lsa 'hoji onalarimiz', erkaklar bo'lsa 'hoji otalarimiz') deb yozilsin. "
                 "Hadis va rivoyatlar mutlaqo ishlatilmasin."
             )
         else:
             hint = (
-                "\n\nKo'rsatma: Matn mazmuni va ziyorat ruhiyatiga mos, insonni to'lqinlantiradigan 3–4 jumlali ta'sirli va samimiy izoh yozing. "
+                "\n\nKo'rsatma: Avval ilova qilingan video kadrlarini yoki rasmlarni ko'rib chiqing, so'ng kadrda ko'ringan holat va matn mazmuniga moslab "
+                "(masalan, Madina haqida bo'lsa 'Madinadagi ziyoratchilarimiz...'), 1–2 ta lo'nda, mazmunli va samimiy jumla yozing. "
                 "'Birodar' so'zi mutlaqo ishlatilmasin, o'rniga umumiy 'ziyoratchilarimiz' (ayollar bo'lsa 'hoji onalarimiz', erkaklar bo'lsa 'hoji otalarimiz') deb yozilsin. "
                 "Hadis va rivoyatlar mutlaqo ishlatilmasin."
             )
@@ -63,7 +65,7 @@ async def make_caption(llm: LLMClient, cfg: AppConfig, source_text: str, images:
             source_text,
             banned_keywords=cfg.banned_caption_keywords,
             max_length=cfg.caption.max_length,
-            max_sentences=getattr(cfg.caption, "max_sentences", 4),
+            max_sentences=getattr(cfg.caption, "max_sentences", 2),
         )
         if not problems:
             vuser = f"MANBA MATNI:\n<<<\n{source_text or '(matn yo`q)'}\n>>>\n\nIZOH:\n<<<\n{caption}\n>>>"

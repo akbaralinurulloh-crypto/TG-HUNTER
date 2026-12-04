@@ -38,7 +38,7 @@ class WatcherCfg(BaseModel):
 class CaptionCfg(BaseModel):
     max_length: int = Field(1024, gt=0, le=1024)
     max_attempts: int = Field(2, ge=1)
-    max_sentences: int = Field(4, ge=1, le=10)
+    max_sentences: int = Field(2, ge=1, le=10)
 
 
 class KillSwitchCfg(BaseModel):
