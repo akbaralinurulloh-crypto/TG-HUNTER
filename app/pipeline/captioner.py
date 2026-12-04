@@ -5,10 +5,10 @@ import re
 from dataclasses import dataclass, field
 from typing import Sequence
 
-from app.config import AppConfig
+from app.config import AppConfig, CaptionTriggerCfg
 from app.llm.base import LLMClient, LLMError
 from app.llm.prompts import load_prompt
-from app.pipeline.validators import HADITH_KEYWORD, caption_problems, verdict_problems
+from app.pipeline.validators import HADITH_KEYWORD, _norm, caption_problems, verdict_problems
 
 
 @dataclass
@@ -26,6 +26,39 @@ def _reason(problems: list[str]) -> str:
     if "unsupported_claim" in problems or "unsupported_number" in problems:
         return "fact_validator"
     return "caption_failed"
+
+
+def match_caption_triggers(source_text: str, triggers: Sequence[CaptionTriggerCfg]) -> list[CaptionTriggerCfg]:
+    """Manba matnida uchragan triggerlarni qaytaradi (lotin/kirill, apostrof normalizatsiyasi bilan)."""
+    if not source_text or not triggers:
+        return []
+    low = _norm(source_text)
+    matched: list[CaptionTriggerCfg] = []
+    for t in triggers:
+        if any(_norm(kw) in low for kw in t.keywords if kw.strip()):
+            matched.append(t)
+    return matched
+
+
+def format_trigger_instructions(source_text: str, triggers: Sequence[CaptionTriggerCfg]) -> str:
+    """Captioner promptiga matn va vizual triggerlar ro'yxatini tayyorlaydi."""
+    if not triggers:
+        return ""
+    lines: list[str] = []
+    matched = match_caption_triggers(source_text, triggers)
+    if matched:
+        lines.append("Matndan aniqlangan triggerlar (kadrga mos kelsa albatta shu iboradan foydalaning):")
+        for t in matched:
+            lines.append(f'- {t.name} -> "{t.phrase}"')
+    visual_lines = [
+        f'- Agar {t.visual_cues} ko\'rinsa -> "{t.phrase}"'
+        for t in triggers
+        if t.visual_cues.strip()
+    ]
+    if visual_lines:
+        lines.append("Video kadrlariga yoki rasmlarga qarab mos triggerni tanlang (faqat kadrda aniq ko'rinsa):")
+        lines.extend(visual_lines)
+    return ("\n\n" + "\n".join(lines)) if lines else ""
 
 
 async def make_caption(llm: LLMClient, cfg: AppConfig, source_text: str, images: Sequence[bytes] = ()) -> CaptionResult:
@@ -51,7 +84,8 @@ async def make_caption(llm: LLMClient, cfg: AppConfig, source_text: str, images:
                 "'Birodar' so'zi mutlaqo ishlatilmasin, o'rniga umumiy 'ziyoratchilarimiz' (ayollar bo'lsa 'hoji onalarimiz', erkaklar bo'lsa 'hoji otalarimiz') deb yozilsin. "
                 "Hadis va rivoyatlar mutlaqo ishlatilmasin."
             )
-        user = f"MANBA MATNI:\n<<<\n{source_text or '(matn yo`q, faqat media)'}\n>>>{hint}"
+        trigger_hint = format_trigger_instructions(source_text, getattr(cfg, "caption_triggers", ()))
+        user = f"MANBA MATNI:\n<<<\n{source_text or '(matn yo`q, faqat media)'}\n>>>{hint}{trigger_hint}"
         if feedback:
             user += f"\n\nTuzatish: oldingi izoh quyidagi sabablarga ko'ra rad etildi: {feedback}. Qoidalarga qat'iy rioya qiling."
         try:

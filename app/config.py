@@ -41,6 +41,13 @@ class CaptionCfg(BaseModel):
     max_sentences: int = Field(2, ge=1, le=10)
 
 
+class CaptionTriggerCfg(BaseModel):
+    name: str
+    keywords: list[str] = []
+    visual_cues: str = ""
+    phrase: str
+
+
 class KillSwitchCfg(BaseModel):
     max_consecutive_errors: int = Field(5, ge=1)
 
@@ -89,6 +96,7 @@ class AppConfig(BaseModel):
     scoring: ScoringCfg = ScoringCfg()
     watcher: WatcherCfg = WatcherCfg()
     caption: CaptionCfg = CaptionCfg()
+    caption_triggers: list[CaptionTriggerCfg] = []
     banned_caption_keywords: list[str] = []
     kill_switch: KillSwitchCfg = KillSwitchCfg()
     llm: LLMCfg = LLMCfg()

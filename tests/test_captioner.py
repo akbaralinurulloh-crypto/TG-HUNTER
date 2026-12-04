@@ -2,7 +2,7 @@ import pytest
 
 from app.config import load_app_config
 from app.llm.base import LLMError
-from app.pipeline.captioner import make_caption
+from app.pipeline.captioner import format_trigger_instructions, make_caption, match_caption_triggers
 from app.pipeline.validators import caption_problems
 from tests.fakes import GOOD_VERDICT, FakeLLM
 
@@ -159,6 +159,21 @@ async def test_concise_caption_limit_enforced_from_config():
     assert r.ok and r.attempts == 2
     assert "too_many_sentences" in llm.calls[1]["user"]
     assert llm.calls[0]["images"] == [b"frame1"]
+
+
+def test_caption_triggers_match_text_and_provide_visual_guide():
+    assert len(CFG.caption_triggers) >= 5
+    matched = match_caption_triggers("Мадинаи Мунавварадаги зiyorат", CFG.caption_triggers)
+    assert any(t.name == "madina" for t in matched)
+
+    prompt_with_text = format_trigger_instructions("Madinai Munavvara safari", CFG.caption_triggers)
+    assert 'Madinadagi ziyoratchilarimiz' in prompt_with_text
+    assert 'Matndan aniqlangan triggerlar' in prompt_with_text
+
+    prompt_media_only = format_trigger_instructions("", CFG.caption_triggers)
+    assert 'Matndan aniqlangan triggerlar' not in prompt_media_only
+    assert 'Video kadrlariga yoki rasmlarga qarab' in prompt_media_only
+    assert 'Ka\'batulloh bag\'ridagi ziyoratchilarimiz' in prompt_media_only
 
 
 async def test_llm_error_is_reported_not_raised():

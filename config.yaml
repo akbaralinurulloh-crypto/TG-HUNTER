@@ -32,6 +32,53 @@ caption:
   max_attempts: 2
   max_sentences: 2    # 1-2 ta lo'nda va mazmunli jumla yetarli (hadissiz)
 
+# Video/rasm yoki matnga qarab izohda ishlatiladigan joy va holat triggerlari
+caption_triggers:
+  - name: madina
+    keywords: [madina, madinai, masjidun nabaviy, nabaviy, мадина, мадинаи, масжидун набавий, набавий]
+    visual_cues: "Madinai Munavvara, Masjidun Nabaviy, Yashil gumbaz yoki hovlidagi ochiladigan soyabonlar"
+    phrase: "Madinadagi ziyoratchilarimiz"
+  - name: ravza
+    keywords: [ravza, ravzai, равза, равзаи]
+    visual_cues: "Ravzai Mutahhara ichki qismi, yashil gilamlar yoki Masjidun Nabaviy ichidagi ziyorat"
+    phrase: "Ravzai Mutahharadagi ziyoratchilarimiz"
+  - name: qubo
+    keywords: [qubo, quba, қубо, кубо]
+    visual_cues: "Qubo masjidi va uning atrofidagi manzara"
+    phrase: "Qubo masjididagi ziyoratchilarimiz"
+  - name: uhud
+    keywords: [uhud, uxud, уҳуд, ухуд]
+    visual_cues: "Uhud tog'i va ziyorat maydoni"
+    phrase: "Uhud tog'i etagidagi ziyoratchilarimiz"
+  - name: makka
+    keywords: [makka, makkai, haram, masjidu-l-haram, masjidul haram, макка, маккаи, ҳарам, масжидул ҳаром]
+    visual_cues: "Makka shahri yoki Masjidu-l-Haram majmuasi"
+    phrase: "Makkadagi ziyoratchilarimiz"
+  - name: kaba
+    keywords: [kaba, ka'ba, ka‘ba, kabatulloh, ka'batulloh, tavof, каъба, каба, каъбатуллоҳ, тавоф]
+    visual_cues: "Ka'batulloh (qora kisva) yoki Matofda tavof qilayotgan ziyoratchilar"
+    phrase: "Ka'batulloh bag'ridagi ziyoratchilarimiz"
+  - name: arofat
+    keywords: [arofat, arafot, арофат, арафот]
+    visual_cues: "Arofat vodiysi, chodirlar yoki Jabal ar-Rahma"
+    phrase: "Arofatdagi ziyoratchilarimiz"
+  - name: safa_marva
+    keywords: [safo, marva, sa'y, say, сафо, марва, саъй]
+    visual_cues: "Safo va Marva orasidagi sa'y yo'lagi"
+    phrase: "Safo va Marva orasidagi ziyoratchilarimiz"
+  - name: hoji_onalar
+    keywords: [hoji ona, hoji onalar, onaxon, onaxonlar, ҳожи она, онахон]
+    visual_cues: "Kadrda asosan ayollar / hoji onaxonlar ko'rinsa"
+    phrase: "Hoji onalarimiz"
+  - name: hoji_otalar
+    keywords: [hoji ota, hoji otalar, otaxon, otaxonlar, ҳожи ота, отахон]
+    visual_cues: "Kadrda asosan erkaklar / hoji otaxonlar ko'rinsa"
+    phrase: "Hoji otalarimiz"
+  - name: safar_yoli
+    keywords: [aeroport, reys, parvoz, samolyot, uchish, avtobus, аэропорт, рейс, парвоз, самолёт, автобус]
+    visual_cues: "Aeroport, samolyot, avtobus yoki safarga chiqish jarayoni"
+    phrase: "Umra safari yo'lidagi ziyoratchilarimiz"
+
 # Q2: izohda bo'lmasligi shart bo'lgan kalit so'zlar (kichik harf, lotin+kirill)
 banned_caption_keywords:
   - hadis
